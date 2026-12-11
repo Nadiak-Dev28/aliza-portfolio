@@ -1,7 +1,7 @@
 /* ==========================================================================
    Aliza Pervaiz portfolio
    1. Tokens   2. Base   3. Shared pieces   4. Navbar   5. Hero   6. Sections
-   7. Footer   8. Scroll animation   9. Responsive   10. Reduced motion
+   7. Footer   8. Animation   9. Responsive   10. Reduced motion
    ========================================================================== */
 
 /* ---------- 1. Tokens ---------- */
@@ -29,7 +29,7 @@
   --radius-sm: 12px;
 
   --nav-height: 84px;
-  --section-space: clamp(72px, 9vw, 120px);
+  --section-space: 3em; /* top and bottom padding of every section */
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -64,7 +64,7 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 
 .section { padding-block: var(--section-space); }
 .section--tint { background: var(--navy-900); }
-.section__head { max-width: 600px; margin-bottom: 48px; }
+.section__head { max-width: 600px; margin-bottom: 36px; }
 .section__title {
   margin-bottom: 16px;
   font-size: clamp(2.1rem, 4.4vw, 3.1rem);
@@ -133,8 +133,8 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 .navbar__inner { display: flex; align-items: center; justify-content: space-between; height: var(--nav-height); }
 
 /* Frames the artwork, trimming the empty margin built into logo.png */
-.navbar__logo { position: relative; flex: none; width: 212px; height: 72px; overflow: hidden; }
-.navbar__logo img { position: absolute; top: -11px; left: -14px; width: 270px; max-width: none; }
+.logo { display: block; position: relative; flex: none; width: 212px; height: 72px; overflow: hidden; }
+.logo img { position: absolute; top: -11px; left: -14px; width: 270px; max-width: none; }
 
 .navbar__menu { display: flex; align-items: center; gap: 30px; }
 .navbar__link { position: relative; padding-block: 8px; font-size: .95rem; font-weight: 500; transition: color .25s; }
@@ -159,7 +159,8 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 /* ---------- 5. Hero ---------- */
 .hero {
   overflow: hidden;
-  padding-block: clamp(32px, 5vw, 64px) var(--section-space);
+  position: relative; isolation: isolate;
+  padding-block: var(--section-space);
   /* Continues the violet glow of the portrait into the page */
   background:
     radial-gradient(52% 70% at 78% 46%, rgb(91 70 224 / .42), transparent 72%),
@@ -222,7 +223,19 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 .services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
 .service h3 { margin: 28px 0 10px; }
 
+/* Moving strip */
+.marquee { overflow: hidden; padding-block: 18px; background: var(--gradient); color: #fff; }
+.marquee__track { display: flex; width: max-content; animation: marquee 36s linear infinite; }
+.marquee:hover .marquee__track { animation-play-state: paused; }
+.marquee__group { display: flex; flex: none; }
+.marquee span { display: flex; align-items: center; font-size: 1.1rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.marquee span::after {
+  content: ""; width: 14px; height: 16px; margin-inline: 28px; background: var(--gold);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
 /* Experience */
+.experience__lead { margin-bottom: 14px; color: var(--text); font-size: 1.3rem; font-weight: 500; line-height: 1.5; }
 .experience { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(32px, 6vw, 80px); }
 .timeline__item { position: relative; padding: 0 0 32px 92px; }
 .timeline__item:last-child { padding-bottom: 0; }
@@ -266,8 +279,12 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 
 /* Contact */
 .contact { display: grid; grid-template-columns: 1fr 1.3fr; align-items: start; gap: clamp(40px, 7vw, 96px); }
-.contact__email { display: inline-flex; align-items: center; gap: 18px; margin-top: 28px; color: var(--text); font-size: 1.1rem; font-weight: 500; }
-.contact__email:hover { color: var(--lilac); }
+.contact__list { display: grid; gap: 22px; margin-top: 32px; }
+.contact__list li { display: flex; align-items: center; gap: 18px; color: var(--text); font-size: 1.08rem; font-weight: 500; line-height: 1.5; }
+.contact__list strong { display: block; color: var(--muted); font-size: .9rem; font-weight: 400; }
+.contact__list a { transition: color .25s; }
+.contact__list a:hover { color: var(--lilac); }
+.contact__list li:hover .hex { transform: scale(1.08); }
 
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: clamp(24px, 4vw, 40px); }
 .field--full { grid-column: 1 / -1; }
@@ -288,23 +305,116 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 .form__status:empty { display: none; }
 
 /* ---------- 7. Footer ---------- */
-.footer { padding-block: 48px 32px; border-top: 1px solid var(--line); background: var(--navy-900); }
-.footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-.footer__name { color: var(--text); font-size: 1.2rem; font-weight: 600; }
-.footer__email:hover { color: var(--text); }
-.footer__social { display: flex; gap: 12px; }
+.footer { border-top: 1px solid var(--line); background: var(--navy-900); }
+.footer__grid {
+  display: grid; grid-template-columns: 1.4fr .8fr 1.1fr; gap: 48px clamp(40px, 8vw, 110px);
+  padding-block: var(--section-space);
+}
+.footer__col .logo { margin-bottom: 20px; }
+.footer__title { margin-bottom: 20px; font-size: 1.2rem; font-weight: 600; }
+.footer__social { display: flex; gap: 12px; margin-top: 24px; }
 .footer__social a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--navy-700); color: var(--text); transition: background-color .25s, transform .25s var(--ease); }
 .footer__social a:hover { background: var(--violet); transform: translateY(-4px); }
-.footer__copy { flex-basis: 100%; padding-top: 20px; font-size: .88rem; }
+.footer__links { display: grid; gap: 4px; }
+.footer__links a { display: inline-block; padding-block: 4px; transition: color .25s, transform .25s var(--ease); }
+.footer__links a:hover { color: var(--text); transform: translateX(6px); }
+.footer__contact { display: grid; gap: 16px; }
+.footer__contact li { display: flex; align-items: flex-start; gap: 14px; }
+.footer__contact .icon { margin-top: 2px; color: var(--gold); }
+.footer__contact a { transition: color .25s; }
+.footer__contact a:hover { color: var(--text); }
+.footer__copy { padding: 22px 20px; border-top: 1px solid var(--line); font-size: .9rem; text-align: center; }
 
-/* ---------- 8. Scroll animation ---------- */
-/* Uses translate, so it never clashes with the hover transform on cards */
-.js .reveal { opacity: 0; translate: 0 28px; }
+/* ---------- 8. Animation ---------- */
+@keyframes rise { from { opacity: 0; translate: 0 40px; } }
+@keyframes photo-in { from { scale: .88; } }
+@keyframes float { 50% { translate: 0 -14px; } }
+@keyframes glow { 50% { opacity: .95; scale: 1.12; } }
+@keyframes drift { to { translate: 14vw 70px; scale: 1.25; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes pop { from { opacity: 0; scale: .2; rotate: -90deg; } 60% { scale: 1.15; } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } }
+@keyframes shine { to { left: 130%; } }
+
+/* Page load: hero text rises line by line, portrait scales in */
+.hero__content > * { animation: rise .9s var(--ease) both; }
+.hero__content > :nth-child(2) { animation-delay: .12s; }
+.hero__content > :nth-child(3) { animation-delay: .24s; }
+.hero__content > :nth-child(4) { animation-delay: .36s; }
+.hero__content > :nth-child(5) { animation-delay: .48s; }
+.hero__photo img { animation: photo-in 1.1s .15s var(--ease) both; }
+
+/* Portrait floats, glows, and tilts towards the pointer (script.js sets --rx and --ry) */
+.hero__photo {
+  animation: float 7s 1.2s ease-in-out infinite;
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .4s var(--ease);
+}
+.hero__photo::before {
+  content: ""; position: absolute; inset: -26%; z-index: -1;
+  background: radial-gradient(closest-side, rgb(124 92 255 / .9), transparent);
+  opacity: .5; animation: glow 5s ease-in-out infinite;
+}
+.hero__photo img { position: relative; }
+.hero__badge { animation: rise .8s .9s var(--ease) both; }
+
+/* Soft lights drifting behind the hero */
+.hero::before, .hero::after {
+  content: ""; position: absolute; z-index: -1;
+  width: 520px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(124 58 237 / .34), transparent);
+  animation: drift 13s ease-in-out infinite alternate;
+}
+.hero::before { top: -160px; left: -140px; }
+.hero::after { right: 24%; bottom: -260px; animation-duration: 17s; animation-direction: alternate-reverse; }
+
+/* Reading progress along the bottom of the navbar */
+.navbar::after {
+  content: ""; position: absolute; inset: auto 0 -1px; height: 3px;
+  background: linear-gradient(90deg, var(--violet), var(--gold));
+  transform: scaleX(var(--progress, 0)); transform-origin: left;
+}
+
+/* Scroll reveal. --from sets the direction. It uses translate and scale, so it
+   never clashes with the hover transform on cards. */
+.about__text, .contact__text, .experience .section__head { --from: -60px 0; }
+.about__cards .reveal, .timeline__item, .form { --from: 60px 0; }
+.service, .result, .review { --from: 0 60px; --from-scale: .9; }
+
+.js .reveal { opacity: 0; translate: var(--from, 0 36px); scale: var(--from-scale, 1); }
 .js .reveal.is-visible {
-  opacity: 1; translate: none;
-  transition: opacity .8s var(--ease) var(--delay, 0s), translate .8s var(--ease) var(--delay, 0s),
+  opacity: 1; translate: none; scale: none;
+  transition: opacity .9s var(--ease) var(--delay, 0s), translate .9s var(--ease) var(--delay, 0s),
+              scale .9s var(--ease) var(--delay, 0s),
               transform .35s var(--ease), border-color .35s, background-color .35s;
 }
+main { overflow-x: clip; }
+
+/* Details that play once their block appears */
+.js .reveal.is-visible .hex { animation: pop .8s calc(var(--delay, 0s) + .25s) var(--ease) backwards; }
+.js .reveal.is-visible .contact__list li:nth-child(2) .hex { animation-delay: .4s; }
+.js .reveal.is-visible .contact__list li:nth-child(3) .hex { animation-delay: .55s; }
+.js .reveal.is-visible .contact__list li:nth-child(4) .hex { animation-delay: .7s; }
+.js .review.is-visible .review__stars { animation: wipe 1s calc(var(--delay, 0s) + .4s) ease-out backwards; }
+.js .timeline__item::before { transform: scaleY(0); transform-origin: top; transition: transform 1.2s .5s var(--ease); }
+.js .timeline__item.is-visible::before { transform: none; }
+
+/* Light that follows the pointer across a card (script.js sets --mx and --my) */
+.card { position: relative; isolation: isolate; }
+.card:not(.form)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: radial-gradient(260px at var(--mx, 50%) var(--my, 0), rgb(139 92 246 / .4), transparent);
+  opacity: 0; transition: opacity .35s;
+}
+.card:hover::before { opacity: 1; }
+
+/* Shine sweeping over buttons */
+.btn--primary { position: relative; overflow: hidden; }
+.btn--primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .4), transparent);
+}
+.btn--primary:hover::after { animation: shine .7s ease-out; }
 
 /* ---------- 9. Responsive ---------- */
 @media (max-width: 1100px) {
@@ -312,6 +422,7 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 
   .navbar__toggle { display: block; }
   .navbar__menu {
+    z-index: 1;
     position: absolute; inset: 100% 0 auto;
     flex-direction: column; align-items: stretch; gap: 2px;
     max-height: calc(100dvh - var(--nav-height)); overflow-y: auto;
@@ -332,13 +443,19 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
   .hero__photo { order: -1; width: min(100%, 480px); margin-inline: auto; aspect-ratio: 1 / 1.02; }
   .experience .section__head { margin-bottom: 0; }
   .reviews, .result--wide { grid-template-columns: 1fr; }
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .footer__col:first-child { grid-column: 1 / -1; max-width: 520px; }
   .result--wide figcaption { padding: 24px 28px 28px; }
   .result--wide h3 { font-size: 1.2rem; }
 }
 
 @media (max-width: 620px) {
   .container { width: calc(100% - 40px); }
-  .section__head { margin-bottom: 36px; }
+  .section__head { margin-bottom: 28px; }
+  .footer__grid { grid-template-columns: 1fr; gap: 36px; }
+  .about__text, .contact__text, .experience .section__head { --from: -30px 0; }
+  .about__cards .reveal, .timeline__item, .form { --from: 30px 0; }
+  .marquee span { font-size: 1rem; }
   .skills, .services, .results, .form { grid-template-columns: 1fr; }
   .skills { gap: 26px; }
   .card { padding: 26px; }
@@ -353,6 +470,7 @@ h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js .reveal { opacity: 1; translate: none; }
+  .js .reveal { opacity: 1; translate: none; scale: none; }
+  .js .timeline__item::before { transform: none; }
   .js .skills .skill__bar { transform: none; }
 }

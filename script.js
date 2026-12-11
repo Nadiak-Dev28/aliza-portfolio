@@ -37,6 +37,9 @@ function initNavbar() {
   const onScroll = () => {
     navbar.classList.toggle('is-scrolled', window.scrollY > 10);
 
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    navbar.style.setProperty('--progress', scrollable > 0 ? window.scrollY / scrollable : 0);
+
     const line = window.innerHeight * 0.35;
     const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 4;
     let current = 0;
@@ -68,13 +71,51 @@ function initReveal() {
     entries
       .filter((entry) => entry.isIntersecting)
       .forEach((entry, i) => {
-        entry.target.style.setProperty('--delay', `${i * 0.09}s`); // stagger items that appear together
+        entry.target.style.setProperty('--delay', `${i * 0.12}s`); // stagger items that appear together
         entry.target.classList.add('is-visible');
         observer.unobserve(entry.target);
       });
   }, { threshold: 0.12 });
 
   items.forEach((item) => observer.observe(item));
+}
+
+/* ---------- Moving strip ----------
+   Fills the screen width, then doubles itself so the loop has no visible jump. */
+function initMarquee() {
+  const track = $('.marquee__track');
+  const group = $('.marquee__group', track);
+  const copies = Math.ceil(window.screen.width / group.offsetWidth) || 1;
+
+  for (let i = 1; i < copies * 2; i += 1) track.append(group.cloneNode(true));
+}
+
+/* ---------- Pointer effects ----------
+   Light on cards and tilt on the portrait. Mouse only, off for reduced motion. */
+function initPointerEffects() {
+  const allowed = window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
+  if (!allowed) return;
+
+  $$('.card:not(.form)').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+      card.style.setProperty('--my', `${event.clientY - box.top}px`);
+    });
+  });
+
+  const hero = $('.hero');
+  const photo = $('.hero__photo');
+  hero.addEventListener('pointermove', (event) => {
+    const x = event.clientX / window.innerWidth - 0.5;
+    const y = event.clientY / window.innerHeight - 0.5;
+    photo.style.setProperty('--ry', `${x * 10}deg`);
+    photo.style.setProperty('--rx', `${y * -8}deg`);
+  });
+  hero.addEventListener('pointerleave', () => {
+    photo.style.removeProperty('--ry');
+    photo.style.removeProperty('--rx');
+  });
 }
 
 /* ---------- Contact form ----------
@@ -126,7 +167,7 @@ function initContactForm() {
   });
 }
 
-/* ---------- Placeholder social links do nothing until they are filled in ---------- */
+/* ---------- Placeholder links do nothing until they are filled in ---------- */
 function initPlaceholders() {
   $$('[data-placeholder]').forEach((link) => {
     link.addEventListener('click', (event) => event.preventDefault());
@@ -135,5 +176,7 @@ function initPlaceholders() {
 
 initNavbar();
 initReveal();
+initMarquee();
+initPointerEffects();
 initContactForm();
 initPlaceholders();
